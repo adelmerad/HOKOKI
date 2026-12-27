@@ -116,7 +116,7 @@ function AnimatedRoutes() {
         <Route path="/chat/emergency" element={<ChatEmergency />} />
         <Route path="/chat/voice" element={<ChatVoiceInput />} />
         <Route path="/chat/image" element={<ChatImageAttach />} />
-<Route path="/chat/:id" element={<ChatActive />} />
+        <Route path="/chat/:id" element={<ChatActive />} />
 
         {/* Contract analysis */}
         <Route path="/contract" element={<ContractAnalyse />} />

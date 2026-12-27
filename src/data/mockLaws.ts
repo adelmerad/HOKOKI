@@ -1,16 +1,16 @@
 import type { LawCategory, LawArticle } from '../types'
 
 export const lawCategories: LawCategory[] = [
-  { id: 'family',        nameAr: 'قانون الأسرة',      nameFr: 'Droit de la famille',        icon: 'family',        articleCount: 224, isRecentlyChanged: true  },
-  { id: 'labor',         nameAr: 'قانون العمل',        nameFr: 'Droit du travail',            icon: 'labor',         articleCount: 156, isRecentlyChanged: false },
-  { id: 'property',      nameAr: 'قانون الملكية',      nameFr: 'Droit de propriété',          icon: 'property',      articleCount: 98,  isRecentlyChanged: false },
-  { id: 'business',      nameAr: 'قانون الأعمال',      nameFr: 'Droit des affaires',          icon: 'business',      articleCount: 187, isRecentlyChanged: true  },
-  { id: 'criminal',      nameAr: 'القانون الجنائي',    nameFr: 'Droit pénal',                 icon: 'criminal',      articleCount: 312, isRecentlyChanged: false },
-  { id: 'civil',         nameAr: 'الأحوال المدنية',    nameFr: 'État civil',                  icon: 'civil',         articleCount: 74,  isRecentlyChanged: true  },
-  { id: 'administrative',nameAr: 'القانون الإداري',    nameFr: 'Droit administratif',         icon: 'administrative',articleCount: 143, isRecentlyChanged: false },
-  { id: 'consumer',      nameAr: 'حقوق المستهلك',      nameFr: 'Droits du consommateur',      icon: 'consumer',      articleCount: 89,  isRecentlyChanged: true  },
-  { id: 'immigration',   nameAr: 'الهجرة',             nameFr: 'Immigration',                 icon: 'immigration',   articleCount: 67,  isRecentlyChanged: false },
-  { id: 'traffic',       nameAr: 'قانون المرور',       nameFr: 'Code de la route',            icon: 'traffic',       articleCount: 112, isRecentlyChanged: false },
+  { id: 'family',        nameAr: 'قانون الأسرة',      nameFr: 'Droit de la famille',        icon: 'family',        articleCount: 7, isRecentlyChanged: true  },
+  { id: 'labor',         nameAr: 'قانون العمل',        nameFr: 'Droit du travail',            icon: 'labor',         articleCount: 6, isRecentlyChanged: false },
+  { id: 'property',      nameAr: 'قانون الملكية',      nameFr: 'Droit de propriété',          icon: 'property',      articleCount: 5,  isRecentlyChanged: false },
+  { id: 'business',      nameAr: 'قانون الأعمال',      nameFr: 'Droit des affaires',          icon: 'business',      articleCount: 5, isRecentlyChanged: true  },
+  { id: 'criminal',      nameAr: 'القانون الجنائي',    nameFr: 'Droit pénal',                 icon: 'criminal',      articleCount: 5, isRecentlyChanged: false },
+  { id: 'civil',         nameAr: 'الأحوال المدنية',    nameFr: 'État civil',                  icon: 'civil',         articleCount: 5,  isRecentlyChanged: true  },
+  { id: 'administrative',nameAr: 'القانون الإداري',    nameFr: 'Droit administratif',         icon: 'administrative',articleCount: 5, isRecentlyChanged: false },
+  { id: 'consumer',      nameAr: 'حقوق المستهلك',      nameFr: 'Droits du consommateur',      icon: 'consumer',      articleCount: 5,  isRecentlyChanged: true  },
+  { id: 'immigration',   nameAr: 'الهجرة',             nameFr: 'Immigration',                 icon: 'immigration',   articleCount: 5,  isRecentlyChanged: false },
+  { id: 'traffic',       nameAr: 'قانون المرور',       nameFr: 'Code de la route',            icon: 'traffic',       articleCount: 5, isRecentlyChanged: false },
 ]
 
 export const lawArticles: LawArticle[] = [
@@ -19,9 +19,9 @@ export const lawArticles: LawArticle[] = [
     id: 'fam-1', categoryId: 'family', numberAr: 'م.7',
     titleAr: 'سن الزواج',
     titleFr: "Âge du mariage",
-    fullTextAr: 'لا يُجيز عقد الزواج للذكر قبل إتمامه التاسعة عشرة من عمره وللأنثى قبل إتمامها السابعة عشرة من عمره، غير أنه يجوز للقاضي لأسباب مقتضية ترخيص الزواج قبل بلوغ السن المقررة.',
-    simpleExplanationAr: 'يُشترط أن يكون الرجل بلغ 19 سنة والمرأة 17 سنة لإبرام عقد الزواج. القاضي وحده يمكنه منح استثناء إذا كان هناك سبب وجيه.',
-    isAmended: false,
+    fullTextAr: 'تكتمل أهلية الرجل والمرأة في الزواج بتمام 19 سنة، وللقاضي أن يرخص بالزواج قبل ذلك لمصلحة أو ضرورة، متى تأكدت قدرة الطرفين على الزواج.',
+    simpleExplanationAr: 'يجب أن يبلغ الرجل والمرأة 19 سنة كاملة لإبرام عقد الزواج. القاضي وحده يمكنه منح ترخيص قبل ذلك لمصلحة أو ضرورة.',
+    isAmended: true, amendedDate: '2005-02-27',
   },
   {
     id: 'fam-2', categoryId: 'family', numberAr: 'م.52',

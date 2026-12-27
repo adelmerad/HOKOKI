@@ -1,7 +1,6 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { BookmarkPlus } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { BookmarkPlus, BookmarkCheck } from 'lucide-react'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
 import { TopBar } from '../../components/layout/TopBar'
@@ -9,7 +8,9 @@ import { BottomNav } from '../../components/layout/BottomNav'
 import { PageTransition } from '../../components/layout/PageTransition'
 import { Badge } from '../../components/ui/Badge'
 import { LawCategoryIcon, getLawCategoryColor } from '../../components/ui/LawCategoryIcon'
+import { DemoLawNotice } from '../../components/ui/DemoLawNotice'
 import { lawCategories, lawArticles } from '../../data/mockLaws'
+import { useBookmarks } from '../../lib/bookmarks'
 
 export function CategoryDetail() {
   const { category } = useParams<{ category: string }>()
@@ -18,7 +19,9 @@ export function CategoryDetail() {
   const cat = lawCategories.find((c) => c.id === category)
   const articles = lawArticles.filter((a) => a.categoryId === category)
 
-  if (!cat) return null
+  const { bookmarks, toggle } = useBookmarks()
+
+  if (!cat) return <Navigate to="/laws" replace />
 
   return (
     <MobileFrame>
@@ -45,6 +48,10 @@ export function CategoryDetail() {
                 {cat.isRecentlyChanged && <Badge variant="warning" size="xs">محدَّث مؤخراً</Badge>}
               </div>
             </div>
+          </div>
+
+          <div className="mx-5 mb-4">
+            <DemoLawNotice />
           </div>
 
           {/* Articles */}
@@ -88,14 +95,12 @@ export function CategoryDetail() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation()
-                        toast.success('تمت إضافة المادة للمحفوظات', {
-                          style: { background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)' },
-                        })
+                        toggle(article.id)
                       }}
                       className="p-1.5 rounded-lg flex-shrink-0"
-                      style={{ color: 'var(--color-muted)' }}
+                      style={{ color: bookmarks.includes(article.id) ? 'var(--color-primary)' : 'var(--color-muted)' }}
                     >
-                      <BookmarkPlus size={16} />
+                      {bookmarks.includes(article.id) ? <BookmarkCheck size={16} /> : <BookmarkPlus size={16} />}
                     </button>
                   </div>
                 </motion.button>

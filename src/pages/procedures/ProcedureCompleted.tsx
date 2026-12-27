@@ -1,4 +1,5 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle2, Star } from 'lucide-react'
 import { MobileFrame } from '../../components/layout/MobileFrame'
@@ -10,9 +11,10 @@ import { procedures } from '../../data/mockProcedures'
 export function ProcedureCompleted() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const [rating, setRating] = useState(0)
 
   const proc = procedures.find((p) => p.id === id)
-  if (!proc) return null
+  if (!proc) return <Navigate to="/procedures" replace />
 
   return (
     <MobileFrame>
@@ -57,9 +59,11 @@ export function ProcedureCompleted() {
                 <motion.button
                   key={star}
                   type="button"
+                  onClick={() => setRating(star)}
+                  aria-label={`${star}/5`}
                   whileTap={{ scale: 1.3 }}
                 >
-                  <Star size={28} style={{ color: '#F59E0B' }} fill="#F59E0B" />
+                  <Star size={28} style={{ color: '#F59E0B' }} fill={star <= rating ? '#F59E0B' : 'none'} />
                 </motion.button>
               ))}
             </div>

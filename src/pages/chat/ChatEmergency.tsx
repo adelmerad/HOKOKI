@@ -10,7 +10,7 @@ interface EmergencyContact {
   id: string
   nameAr: string
   phone: string
-  available: string
+  available?: string
   color: string
   category: string
 }
@@ -19,10 +19,8 @@ const contacts: EmergencyContact[] = [
   { id: 'police', nameAr: 'الشرطة الوطنية', phone: '17', available: '24/7', color: '#4F6EF7', category: 'طوارئ أمنية' },
   { id: 'gendarmerie', nameAr: 'الدرك الوطني', phone: '1055', available: '24/7', color: '#7C3AED', category: 'طوارئ أمنية' },
   { id: 'civil', nameAr: 'الحماية المدنية', phone: '14', available: '24/7', color: '#EF4444', category: 'طوارئ مدنية' },
-  { id: 'samu', nameAr: 'الإسعاف — SAMU', phone: '15', available: '24/7', color: '#22C55E', category: 'طوارئ طبية' },
-  { id: 'women', nameAr: 'خط دعم المرأة', phone: '3033', available: '8ص–10م', color: '#E91E63', category: 'دعم اجتماعي' },
-  { id: 'child', nameAr: 'خط حماية الطفل', phone: '3033', available: '8ص–8م', color: '#F59E0B', category: 'دعم اجتماعي' },
-  { id: 'jurist', nameAr: 'المساعدة القضائية', phone: '0551 000 100', available: '9ص–5م', color: '#0EA5E9', category: 'مساعدة قانونية' },
+  { id: 'women', nameAr: 'خط دعم المرأة', phone: '1026', color: '#E91E63', category: 'دعم اجتماعي' },
+  { id: 'child', nameAr: 'خط حماية الطفل', phone: '3033', color: '#F59E0B', category: 'دعم اجتماعي' },
 ]
 
 const tips = [
@@ -89,10 +87,12 @@ export function ChatEmergency() {
                           <span className="text-base font-bold" style={{ color: contact.color }}>
                             {contact.phone}
                           </span>
-                          <div className="flex items-center gap-1">
-                            <Clock size={10} style={{ color: 'var(--color-muted)' }} />
-                            <span className="text-xs" style={{ color: 'var(--color-muted)' }}>{contact.available}</span>
-                          </div>
+                          {contact.available && (
+                            <div className="flex items-center gap-1">
+                              <Clock size={10} style={{ color: 'var(--color-muted)' }} />
+                              <span className="text-xs" style={{ color: 'var(--color-muted)' }}>{contact.available}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div

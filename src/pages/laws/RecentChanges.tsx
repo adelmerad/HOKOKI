@@ -8,22 +8,13 @@ import { BottomNav } from '../../components/layout/BottomNav'
 import { PageTransition } from '../../components/layout/PageTransition'
 import { Badge } from '../../components/ui/Badge'
 import { LawCategoryIcon } from '../../components/ui/LawCategoryIcon'
+import { DemoLawNotice } from '../../components/ui/DemoLawNotice'
 import { lawArticles, lawCategories } from '../../data/mockLaws'
-
-const recentChangeDates: Record<string, string> = {
-  'labor-1': 'يناير 2025',
-  'labor-2': 'مارس 2025',
-  'family-3': 'أبريل 2025',
-  'criminal-1': 'فبراير 2025',
-  'consumer-1': 'مايو 2025',
-  'administrative-1': 'مارس 2025',
-  'immigration-1': 'أبريل 2025',
-}
 
 export function RecentChanges() {
   const navigate = useNavigate()
 
-  const amended = lawArticles.filter((a) => a.isAmended || recentChangeDates[a.id])
+  const amended = lawArticles.filter((a) => a.isAmended)
   const getCategoryName = (id: string) => lawCategories.find((c) => c.id === id)?.nameAr ?? ''
 
   return (
@@ -44,12 +35,16 @@ export function RecentChanges() {
                 <RefreshCw size={16} style={{ color: 'var(--color-primary)' }} />
               </div>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--color-muted)' }}>
-                هذه المواد شهدت تعديلات أو إضافات في التشريعات الجزائرية خلال الأشهر الأخيرة.
+                مواد معروضة كمثال على متابعة التعديلات في التشريعات الجزائرية.
               </p>
             </div>
 
+            <div className="mb-4">
+              <DemoLawNotice />
+            </div>
+
             <p className="text-xs font-semibold mb-3" style={{ color: 'var(--color-muted)' }}>
-              {amended.length} مادة معدَّلة مؤخراً
+              {amended.length} مادة معدَّلة
             </p>
 
             <div className="flex flex-col gap-3">
@@ -88,11 +83,11 @@ export function RecentChanges() {
                       <p className="text-xs mt-0.5" style={{ color: 'var(--color-muted)' }}>
                         {getCategoryName(article.categoryId)}
                       </p>
-                      {(article.amendedDate || recentChangeDates[article.id]) && (
+                      {article.amendedDate && (
                         <div className="flex items-center gap-1 mt-1.5">
                           <Calendar size={10} style={{ color: 'var(--color-muted)' }} />
                           <span className="text-[10px]" style={{ color: 'var(--color-muted)' }}>
-                            تعديل: {article.amendedDate ?? recentChangeDates[article.id]}
+                            تعديل: {article.amendedDate}
                           </span>
                         </div>
                       )}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle2, XCircle, MessageSquare, Phone, Calendar, Banknote } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -20,7 +20,7 @@ export function LawyerRequestDetail() {
   const [status, setStatus] = useState<LawyerRequest['status']>(req?.status ?? 'pending')
   const [replyText, setReplyText] = useState('')
 
-  if (!req) return null
+  if (!req) return <Navigate to="/lawyer-dashboard/requests" replace />
 
   const accept = () => {
     setStatus('accepted')

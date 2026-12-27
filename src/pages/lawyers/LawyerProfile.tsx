@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { Star, CheckCircle2, MapPin, Clock, Languages, PhoneCall } from 'lucide-react'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
@@ -14,7 +14,7 @@ export function LawyerProfile() {
   const navigate = useNavigate()
 
   const lawyer = lawyers.find((l) => l.id === id)
-  if (!lawyer) return null
+  if (!lawyer) return <Navigate to="/lawyers" replace />
 
   return (
     <MobileFrame>

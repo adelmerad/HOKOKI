@@ -1,8 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, X, BookmarkPlus } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { Search, X, BookmarkPlus, BookmarkCheck } from 'lucide-react'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
 import { TopBar } from '../../components/layout/TopBar'
@@ -11,10 +10,12 @@ import { PageTransition } from '../../components/layout/PageTransition'
 import { Badge } from '../../components/ui/Badge'
 import { LawCategoryIcon } from '../../components/ui/LawCategoryIcon'
 import { lawArticles, lawCategories } from '../../data/mockLaws'
+import { useBookmarks } from '../../lib/bookmarks'
 
 export function SearchResults() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  const { bookmarks, toggle } = useBookmarks()
 
   const results = useMemo(() => {
     if (query.trim().length < 2) return []
@@ -143,14 +144,12 @@ export function SearchResults() {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()
-                              toast.success('تمت الإضافة للمحفوظات', {
-                                style: { background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)' },
-                              })
+                              toggle(article.id)
                             }}
                             className="p-1.5 rounded-lg shrink-0"
-                            style={{ color: 'var(--color-muted)' }}
+                            style={{ color: bookmarks.includes(article.id) ? 'var(--color-primary)' : 'var(--color-muted)' }}
                           >
-                            <BookmarkPlus size={16} />
+                            {bookmarks.includes(article.id) ? <BookmarkCheck size={16} /> : <BookmarkPlus size={16} />}
                           </button>
                         </div>
                       </motion.button>

@@ -151,17 +151,22 @@ export function TermDefinition() {
               >
                 <p className="text-xs font-semibold mb-3" style={{ color: 'var(--color-muted)' }}>مصطلحات ذات صلة</p>
                 <div className="flex flex-wrap gap-2">
-                  {term.relatedTerms.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm"
-                      style={{ backgroundColor: 'var(--color-raised)', border: '1px solid var(--color-border)', color: 'var(--color-primary)' }}
-                    >
-                      <ExternalLink size={11} />
-                      {t}
-                    </button>
-                  ))}
+                  {term.relatedTerms.map((t) => {
+                    const target = legalTerms.find((other) => other.termAr === t)
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        disabled={!target}
+                        onClick={() => target && navigate(`/terms/${target.id}`)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm"
+                        style={{ backgroundColor: 'var(--color-raised)', border: '1px solid var(--color-border)', color: target ? 'var(--color-primary)' : 'var(--color-muted)' }}
+                      >
+                        {target && <ExternalLink size={11} />}
+                        {t}
+                      </button>
+                    )
+                  })}
                 </div>
               </motion.div>
             )}

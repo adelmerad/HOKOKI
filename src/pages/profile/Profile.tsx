@@ -5,11 +5,12 @@ import { StatusBar } from '../../components/layout/StatusBar'
 import { BottomNav } from '../../components/layout/BottomNav'
 import { PageTransition } from '../../components/layout/PageTransition'
 import { currentUser } from '../../data/mockUser'
+import { readBookmarks } from '../../lib/bookmarks'
 
 const menuItems = [
   { icon: Settings, label: 'الإعدادات', path: '/settings' },
   { icon: Bell, label: 'التذكيرات', path: '/reminders' },
-  { icon: BookmarkCheck, label: 'المحفوظات', path: '/home' },
+  { icon: BookmarkCheck, label: 'المحفوظات', path: '/bookmarks' },
 ]
 
 export function Profile() {
@@ -43,7 +44,7 @@ export function Profile() {
               {[
                 { label: 'محادثات', value: currentUser.stats.conversations },
                 { label: 'إجراءات', value: currentUser.stats.procedures },
-                { label: 'محفوظات', value: currentUser.stats.saved },
+                { label: 'محفوظات', value: readBookmarks().length },
               ].map(({ label, value }) => (
                 <div
                   key={label}

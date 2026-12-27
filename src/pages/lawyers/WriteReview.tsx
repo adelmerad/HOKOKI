@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Star, CheckCircle2 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -28,7 +28,7 @@ export function WriteReview() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  if (!lawyer) return null
+  if (!lawyer) return <Navigate to="/lawyers" replace />
 
   const overallRating = Object.values(ratings).length > 0
     ? Object.values(ratings).reduce((a, b) => a + b, 0) / Object.values(ratings).length

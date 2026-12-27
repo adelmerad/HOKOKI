@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { BookmarkPlus, Share2, MessageSquare, Copy, MessageCircle, Link, Lightbulb, ScrollText, Bell } from 'lucide-react'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
+import { BookmarkPlus, BookmarkCheck, Share2, MessageSquare, Copy, MessageCircle, Link, Lightbulb, ScrollText, Bell } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { v4 as uuid } from 'uuid'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
 import { TopBar } from '../../components/layout/TopBar'
@@ -9,7 +10,9 @@ import { PageTransition } from '../../components/layout/PageTransition'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { BottomSheet } from '../../components/ui/BottomSheet'
+import { DemoLawNotice } from '../../components/ui/DemoLawNotice'
 import { lawArticles, lawCategories } from '../../data/mockLaws'
+import { useBookmarks } from '../../lib/bookmarks'
 
 const toastStyle = { background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }
 
@@ -20,15 +23,42 @@ export function ArticleDetail() {
   const [reminderOpen, setReminderOpen] = useState(false)
   const [reminderDays, setReminderDays] = useState<number | null>(null)
 
+  const { bookmarks, toggle } = useBookmarks()
+
   const article = lawArticles.find((a) => a.id === id)
   const cat = lawCategories.find((c) => c.id === category)
 
-  if (!article || !cat) return null
+  if (!article || !cat) return <Navigate to="/laws" replace />
+
+  const isSaved = bookmarks.includes(article.id)
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      toast.success('تم النسخ', { style: toastStyle })
+    } catch {
+      toast.error('تعذّر نسخ الرابط', { style: toastStyle })
+    }
+    setShareOpen(false)
+  }
+
+  const shareOnWhatsApp = () => {
+    const text = encodeURIComponent(`${article.titleAr}\n${window.location.href}`)
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener')
+    setShareOpen(false)
+  }
+
+  const shareAnywhere = async () => {
+    if (!navigator.share) return copyLink()
+    // Rejects when the user closes the share sheet: nothing to report
+    await navigator.share({ title: article.titleAr, url: window.location.href }).catch(() => {})
+    setShareOpen(false)
+  }
 
   const shareOptions = [
-    { icon: Copy, label: 'نسخ الرابط', action: () => { toast.success('تم النسخ', { style: toastStyle }); setShareOpen(false) } },
-    { icon: MessageCircle, label: 'واتساب', action: () => setShareOpen(false) },
-    { icon: Link, label: 'مشاركة عامة', action: () => setShareOpen(false) },
+    { icon: Copy, label: 'نسخ الرابط', action: copyLink },
+    { icon: MessageCircle, label: 'واتساب', action: shareOnWhatsApp },
+    { icon: Link, label: 'مشاركة عامة', action: shareAnywhere },
   ]
 
   const reminderOptions = [
@@ -68,11 +98,12 @@ export function ArticleDetail() {
             </button>
             <button
               type="button"
-              onClick={() => toast.success('تمت إضافة المادة للمحفوظات', { style: toastStyle })}
+              onClick={() => toggle(article.id)}
               className="p-2 rounded-xl"
-              style={{ color: 'var(--color-muted)' }}
+              style={{ color: isSaved ? 'var(--color-primary)' : 'var(--color-muted)' }}
+              aria-label={isSaved ? 'إزالة من المحفوظات' : 'إضافة للمحفوظات'}
             >
-              <BookmarkPlus size={18} />
+              {isSaved ? <BookmarkCheck size={18} /> : <BookmarkPlus size={18} />}
             </button>
           </div>
         }
@@ -101,6 +132,8 @@ export function ArticleDetail() {
               <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>{article.titleFr}</p>
             </div>
 
+            <DemoLawNotice />
+
             {/* Simple Explanation */}
             <div
               className="p-4 rounded-2xl"
@@ -115,14 +148,14 @@ export function ArticleDetail() {
               </p>
             </div>
 
-            {/* Full Legal Text */}
+            {/* Article text (sample wording) */}
             <div
               className="p-4 rounded-2xl border"
               style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
             >
               <div className="flex items-center gap-1.5 mb-3">
                 <ScrollText size={13} style={{ color: 'var(--color-muted)' }} />
-                <p className="text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>النص القانوني الكامل</p>
+                <p className="text-xs font-semibold" style={{ color: 'var(--color-muted)' }}>نص المادة (صياغة توضيحية)</p>
               </div>
               <p className="text-sm leading-loose" style={{ color: 'var(--color-text)', fontFamily: 'serif' }}>
                 {article.fullTextAr}
@@ -133,7 +166,7 @@ export function ArticleDetail() {
             <Button
               variant="secondary"
               fullWidth
-              onClick={() => navigate(`/chat?q=شرح+${article.titleAr}`)}
+              onClick={() => navigate(`/chat/${uuid()}?q=${encodeURIComponent(`اشرح لي: ${article.titleAr}`)}`)}
             >
               <MessageSquare size={16} />
               اسأل المساعد عن هذه المادة

@@ -1,6 +1,5 @@
-import { useNavigate, useLocation } from 'react-router-dom'
-import { Download, CheckCircle2 } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { useNavigate, useLocation, Navigate } from 'react-router-dom'
+import { Printer, CheckCircle2 } from 'lucide-react'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
 import { TopBar } from '../../components/layout/TopBar'
@@ -13,20 +12,29 @@ export function DocumentGeneratorPreview() {
   const { values, config } = (state ?? {}) as { values: Record<string, string>; config: { nameAr: string; fields: { id: string; label: string }[] } }
 
   if (!values || !config) {
-    navigate('/documents')
-    return null
+    return <Navigate to="/documents" replace />
+  }
+
+  const handlePrint = () => {
+    // The browser suggests the page title as the PDF file name
+    const pageTitle = document.title
+    window.addEventListener('afterprint', () => { document.title = pageTitle }, { once: true })
+    document.title = config.nameAr
+    window.print()
   }
 
   return (
-    <MobileFrame>
-      <StatusBar />
-      <TopBar title="معاينة الوثيقة" />
+    <MobileFrame className="print:max-w-none print:bg-white!">
+      <div className="print:hidden">
+        <StatusBar />
+        <TopBar title="معاينة الوثيقة" />
+      </div>
       <PageTransition>
         <div className="flex-1 overflow-y-auto pb-6">
           <div className="px-5 py-4 flex flex-col gap-4">
             {/* Document Preview */}
             <div
-              className="p-5 rounded-2xl border"
+              className="p-5 rounded-2xl border print:border-0"
               style={{ backgroundColor: '#fff', borderColor: 'var(--color-border)' }}
             >
               <div className="text-center mb-6">
@@ -53,29 +61,26 @@ export function DocumentGeneratorPreview() {
             </div>
 
             <div
-              className="flex items-center gap-3 p-3 rounded-xl"
+              className="flex items-center gap-3 p-3 rounded-xl print:hidden"
               style={{ backgroundColor: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)' }}
             >
               <CheckCircle2 size={18} style={{ color: 'var(--color-success)' }} />
               <p className="text-sm" style={{ color: 'var(--color-success)' }}>
-                الوثيقة جاهزة للتحميل والطباعة
+                الوثيقة جاهزة للطباعة أو الحفظ بصيغة PDF
               </p>
             </div>
 
             <Button
               fullWidth
               size="lg"
-              onClick={() => {
-                toast.success('جارٍ تحميل الوثيقة...', {
-                  style: { background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)' },
-                })
-              }}
+              className="print:hidden"
+              onClick={handlePrint}
             >
-              <Download size={18} />
-              تحميل PDF
+              <Printer size={18} />
+              طباعة / حفظ PDF
             </Button>
 
-            <Button variant="secondary" fullWidth onClick={() => navigate(-1)}>
+            <Button variant="secondary" fullWidth className="print:hidden" onClick={() => navigate(-1)}>
               تعديل البيانات
             </Button>
           </div>

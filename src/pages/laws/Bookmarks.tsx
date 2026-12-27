@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Bookmark, Trash2, BookOpen } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
 import { TopBar } from '../../components/layout/TopBar'
@@ -11,24 +9,16 @@ import { PageTransition } from '../../components/layout/PageTransition'
 import { Badge } from '../../components/ui/Badge'
 import { LawCategoryIcon } from '../../components/ui/LawCategoryIcon'
 import { lawArticles, lawCategories } from '../../data/mockLaws'
-
-const INITIAL_BOOKMARKS = ['family-1', 'labor-1', 'criminal-1', 'property-1', 'business-1']
+import { useBookmarks } from '../../lib/bookmarks'
 
 export function Bookmarks() {
   const navigate = useNavigate()
-  const [bookmarked, setBookmarked] = useState<string[]>(INITIAL_BOOKMARKS)
+  const { bookmarks, toggle, clear } = useBookmarks()
 
-  const savedArticles = lawArticles.filter((a) => bookmarked.includes(a.id))
+  const savedArticles = lawArticles.filter((a) => bookmarks.includes(a.id))
 
   const getCategoryName = (categoryId: string) =>
     lawCategories.find((c) => c.id === categoryId)?.nameAr ?? ''
-
-  const remove = (id: string) => {
-    setBookmarked((prev) => prev.filter((b) => b !== id))
-    toast.success('تم حذف المادة من المحفوظات', {
-      style: { background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)' },
-    })
-  }
 
   return (
     <MobileFrame>
@@ -39,12 +29,7 @@ export function Bookmarks() {
           savedArticles.length > 0 ? (
             <button
               type="button"
-              onClick={() => {
-                setBookmarked([])
-                toast.success('تم مسح جميع المحفوظات', {
-                  style: { background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)' },
-                })
-              }}
+              onClick={clear}
               className="text-xs px-3 py-1.5 rounded-xl"
               style={{ color: 'var(--color-danger)', backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}
             >
@@ -128,7 +113,7 @@ export function Bookmarks() {
                         <Bookmark size={16} fill="var(--color-primary)" style={{ color: 'var(--color-primary)' }} />
                         <button
                           type="button"
-                          onClick={() => remove(article.id)}
+                          onClick={() => toggle(article.id)}
                           className="p-1.5 rounded-lg"
                           style={{ color: 'var(--color-danger)' }}
                         >

@@ -30,15 +30,15 @@ HOKOKI addresses all five pain points in a single mobile interface.
 |---|---|
 | **Legal Chat Assistant** | Ask law questions in Arabic, get structured answers with article citations and sources |
 | **Contract Analyzer** | Paste any contract text and receive a risk score, clause-by-clause analysis, and recommended actions |
-| **Laws Browser** | Explore 10 legal categories, read full articles, track recent amendments, look up legal terms |
+| **Laws Browser** | Explore 10 legal categories (53 sample articles), read simplified sample articles, save bookmarks, track amendments, look up legal terms |
 | **Procedures Hub** | Step-by-step guides for government and administrative procedures with required documents and office info |
 | **Procedure Tracker** | Track ongoing procedures, mark steps complete, view completion history |
-| **Document Generator** | Fill forms, preview generated documents, and download them |
+| **Document Generator** | Fill forms, preview the document, then print it or save it as PDF from the browser |
 | **Lawyer Marketplace** | Search lawyers by specialty and region, view profiles, read reviews, book free consultations |
 | **Lawyer Enterprise Dashboard** | Lawyers can register, manage their profile, set availability, and handle incoming requests |
 | **Notifications & Reminders** | Legal update alerts, procedure deadlines, and lawyer appointment reminders |
 | **Emergency Consultation** | Fast-track path for urgent legal situations |
-| **Voice & Image Input** | Voice-to-text and image/document attachment in the chat |
+| **Voice & Image Input** | Interface prototype: voice input is simulated and attached files are not read yet |
 
 ---
 
@@ -51,7 +51,6 @@ HOKOKI addresses all five pain points in a single mobile interface.
 | Routing | react-router-dom | v7 |
 | Animations | framer-motion | v12 |
 | HTTP Client | Axios | v1 |
-| WebSockets | socket.io-client | v4 |
 | Icons | lucide-react | v1 |
 | Toasts | react-hot-toast | v2 |
 | Utilities | clsx + tailwind-merge | — |
@@ -83,17 +82,19 @@ HOKOKI/
 │   │       ├── Button.tsx         # primary / secondary / ghost / danger + sizes
 │   │       ├── Card.tsx
 │   │       ├── Input.tsx
+│   │       ├── DemoLawNotice.tsx  # "Sample content" notice on law pages
 │   │       └── LawCategoryIcon.tsx
 │   │
 │   ├── data/                      # Mock data (drives all UI without backend)
 │   │   ├── mockConversations.ts
-│   │   ├── mockLaws.ts            # 10 categories, 224+ articles
+│   │   ├── mockLaws.ts            # 10 categories, 53 sample articles
 │   │   ├── mockLawyerRequests.ts
 │   │   ├── mockLawyers.ts
 │   │   ├── mockProcedures.ts
 │   │   └── mockUser.ts            # Current user, reminders, notifications
 │   │
 │   ├── lib/
+│   │   ├── bookmarks.ts           # Saved articles (localStorage)
 │   │   ├── constants.ts           # Color scheme, law categories, wilayas
 │   │   ├── utils.ts               # cn() utility (clsx + tailwind-merge)
 │   │   ├── http-client.tsx        # Axios client (baseURL from VITE_AI_URL)
@@ -164,7 +165,7 @@ HOKOKI/
 | `/tracker` | ProceduresTracker | All active procedures |
 | `/documents` | DocumentGeneratorHome | Generator landing |
 | `/documents/:type` | DocumentGeneratorForm | Fill form |
-| `/documents/:type/preview` | DocumentGeneratorPreview | Preview + download |
+| `/documents/:type/preview` | DocumentGeneratorPreview | Preview + print / save as PDF |
 | `/lawyers` | LawyersList | Directory |
 | `/lawyers/matching` | LawyerMatching | Smart recommendation |
 | `/lawyers/free` | FreeConsultation | Free consultation |
@@ -261,6 +262,8 @@ cp .env.example .env.local
 
 Without `VITE_AI_URL`, the app is fully usable as a standalone demo: laws, procedures, lawyers and dashboards run on the bundled sample data, the legal chat and the procedure assistant answer with topic-matched sample replies (clearly labelled as demo answers), and contract analysis explains that it needs the AI service. This is how the public demo is deployed.
 
+> **Legal disclaimer:** the bundled law articles, procedures and lawyers are simplified sample data for the demo. They are not the official legal text and must not be used as legal advice.
+
 ---
 
 ## Architecture
@@ -270,7 +273,7 @@ Without `VITE_AI_URL`, the app is fully usable as a standalone demo: laws, proce
 |  HOKOKI Frontend              |        |  HOKOKI AI service (VITE_AI_URL) |
 |  React 19 + Vite 8            | -----> |  POST /api/laws/chat             |
 |  TypeScript + Tailwind CSS    |        |  POST /api/contract/analyze      |
-|  Framer Motion + Socket.IO    |        |  POST /api/procedure/chat        |
+|  Framer Motion                |        |  POST /api/procedure/chat        |
 +-------------------------------+        |  LangChain RAG · Groq (Llama 3.3)|
                                          |  ChromaDB vector store           |
                                          +----------------------------------+
@@ -282,7 +285,7 @@ The frontend is fully functional with local mock data — no backend required to
 
 ## Internationalisation
 
-All content is trilingual:
+The interface is in Arabic. Other languages are used as follows:
 
 | Language | Usage |
 |---|---|

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle2, Circle, ChevronDown, ChevronUp, Building2, Banknote } from 'lucide-react'
 import { MobileFrame } from '../../components/layout/MobileFrame'
@@ -17,7 +17,7 @@ export function ProcedureActive() {
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set())
   const [expandedStep, setExpandedStep] = useState<string | null>(proc?.steps[0]?.id ?? null)
 
-  if (!proc) return null
+  if (!proc) return <Navigate to="/procedures" replace />
 
   const progress = Math.round((completedSteps.size / proc.steps.length) * 100)
 

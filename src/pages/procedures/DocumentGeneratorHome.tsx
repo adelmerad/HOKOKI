@@ -35,7 +35,7 @@ export function DocumentGeneratorHome() {
               </div>
               <div>
                 <p className="text-white font-bold text-base">اطبع وثيقتك الرسمية</p>
-                <p className="text-white/70 text-xs mt-0.5">ملء النموذج ← معاينة ← تحميل PDF</p>
+                <p className="text-white/70 text-xs mt-0.5">ملء النموذج ← معاينة ← حفظ PDF</p>
               </div>
             </div>
 

@@ -8,6 +8,9 @@ import { PageTransition } from '../../components/layout/PageTransition'
 import {v4 as uuid} from 'uuid'
 type State = 'idle' | 'recording' | 'done'
 
+/** Speech recognition is not implemented: the recording is simulated. */
+const SAMPLE_TRANSCRIPT = 'هل يحق لصاحب العمل إنهاء عقد العمل بدون سابق إنذار؟'
+
 export function ChatVoiceInput() {
   const navigate = useNavigate()
   const [state, setState] = useState<State>('idle')
@@ -17,7 +20,11 @@ export function ChatVoiceInput() {
   useEffect(() => {
     if (state !== 'recording') return
     const id = setInterval(() => setSeconds((s) => s + 1), 1000)
-    return () => clearInterval(id)
+    const stop = setTimeout(stopRecording, 3000)
+    return () => {
+      clearInterval(id)
+      clearTimeout(stop)
+    }
   }, [state])
 
   const formatTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
@@ -26,10 +33,10 @@ export function ChatVoiceInput() {
     setState('recording')
     setSeconds(0)
     setTranscript('')
-    setTimeout(() => {
-      setState('done')
-      setTranscript('هل يحق لصاحب العمل إنهاء عقد العمل بدون سابق إنذار؟')
-    }, 3000)
+  }
+  const stopRecording = () => {
+    setState('done')
+    setTranscript(SAMPLE_TRANSCRIPT)
   }
 const sessionId = uuid()
   const reset = () => {
@@ -116,7 +123,7 @@ const sessionId = uuid()
                   className="text-sm text-center"
                   style={{ color: 'var(--color-muted)' }}
                 >
-                  اضغط على الميكروفون وتحدث بسؤالك القانوني
+                  اضغط على الميكروفون لتجربة الإدخال الصوتي
                 </motion.p>
               )}
             </AnimatePresence>
@@ -130,7 +137,7 @@ const sessionId = uuid()
                   className="w-full p-4 rounded-2xl border"
                   style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
                 >
-                  <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-muted)' }}>ما قلته:</p>
+                  <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-muted)' }}>مثال تجريبي (لم يُسجَّل صوتك):</p>
                   <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text)' }}>{transcript}</p>
                 </motion.div>
               )}
@@ -140,7 +147,7 @@ const sessionId = uuid()
             {state !== 'done' && (
               <motion.button
                 type="button"
-                onClick={state === 'idle' ? startRecording : () => setState('done')}
+                onClick={state === 'idle' ? startRecording : stopRecording}
                 whileTap={{ scale: 0.92 }}
                 className="w-24 h-24 rounded-full flex items-center justify-center shadow-lg"
                 style={{

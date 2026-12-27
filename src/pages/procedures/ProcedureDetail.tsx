@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Clock, DollarSign, Globe, AlertTriangle, Building2, Banknote, Bell, Bot, Send } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -57,8 +57,12 @@ export function ProcedureDetail() {
   const [newBotMsgId, setNewBotMsgId] = useState<string | null>(null)
   const chatBottomRef = useRef<HTMLDivElement>(null)
 
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [chatMessages, isBotTyping])
+
   const proc = procedures.find((p) => p.id === id)
-  if (!proc) return null
+  if (!proc) return <Navigate to="/procedures" replace />
 
   const allDocs = proc.steps.flatMap((s) => s.requiredDocuments)
   const uniqueDocs = allDocs.filter((doc, i, arr) => arr.findIndex((d) => d.nameAr === doc.nameAr) === i)
@@ -69,10 +73,6 @@ export function ProcedureDetail() {
     'هل يمكنني القيام به إلكترونياً؟',
     'ماذا أفعل إذا رُفض الطلب؟',
   ]
-
-  useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chatMessages, isBotTyping])
 
   const handleChatSend = async (text: string) => {
     if (!text.trim() || isBotTyping) return

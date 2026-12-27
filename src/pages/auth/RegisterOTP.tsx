@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import toast from 'react-hot-toast'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
 import { TopBar } from '../../components/layout/TopBar'
@@ -23,6 +24,12 @@ export function RegisterOTP() {
     if (e.key === 'Backspace' && !digits[index] && index > 0) {
       refs.current[index - 1]?.focus()
     }
+  }
+
+  const resend = () => {
+    setDigits(['', '', '', '', '', ''])
+    refs.current[0]?.focus()
+    toast('نسخة تجريبية: لا تُرسل رسائل، أدخل أي 6 أرقام')
   }
 
   const isFilled = digits.every((d) => d !== '')
@@ -66,7 +73,7 @@ export function RegisterOTP() {
 
         <p className="text-center text-sm" style={{ color: 'var(--color-muted)' }}>
           لم يصلك الرمز؟{' '}
-          <button type="button" style={{ color: 'var(--color-primary)' }} className="font-medium">
+          <button type="button" onClick={resend} style={{ color: 'var(--color-primary)' }} className="font-medium">
             إعادة الإرسال
           </button>
         </p>

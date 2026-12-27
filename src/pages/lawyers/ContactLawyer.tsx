@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Phone, MessageSquare, Mail, Calendar, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -26,7 +26,7 @@ export function ContactLawyer() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
   const [note, setNote] = useState('')
 
-  if (!lawyer) return null
+  if (!lawyer) return <Navigate to="/lawyers" replace />
 
   const methods = [
     { id: 'phone', icon: Phone, label: 'اتصال هاتفي', desc: 'متاح من 9 صباحاً حتى 6 مساءً', color: '#4F6EF7' },

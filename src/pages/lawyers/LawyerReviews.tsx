@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { useParams, Navigate } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { MobileFrame } from '../../components/layout/MobileFrame'
@@ -11,7 +11,7 @@ import { lawyers } from '../../data/mockLawyers'
 export function LawyerReviews() {
   const { id } = useParams<{ id: string }>()
   const lawyer = lawyers.find((l) => l.id === id)
-  if (!lawyer) return null
+  if (!lawyer) return <Navigate to="/lawyers" replace />
 
   const avgRating = (lawyer.reviews.reduce((a, r) => a + r.rating, 0) / lawyer.reviews.length).toFixed(1)
 

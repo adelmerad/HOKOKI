@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { MobileFrame } from '../../components/layout/MobileFrame'
 import { StatusBar } from '../../components/layout/StatusBar'
 import { TopBar } from '../../components/layout/TopBar'
@@ -64,7 +64,7 @@ export function DocumentGeneratorForm() {
   const config = docConfigs[type ?? '']
   const [values, setValues] = useState<Record<string, string>>({})
 
-  if (!config) return null
+  if (!config) return <Navigate to="/documents" replace />
 
   const allFilled = config.fields.every((f) => values[f.id]?.trim())
 

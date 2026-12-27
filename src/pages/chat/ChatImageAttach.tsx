@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Image, Camera, X, Send, FileText, ChevronLeft } from 'lucide-react'
@@ -21,13 +21,27 @@ export function ChatImageAttach() {
   const navigate = useNavigate()
   const [selected, setSelected] = useState<string[]>([])
   const [caption, setCaption] = useState('')
+  const [items, setItems] = useState(SAMPLE_IMAGES)
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const galleryRef = useRef<HTMLInputElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   const sessionId = uuid() 
   const toggle = (id: string) =>
     setSelected((prev) => prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id])
 
   const handleSend = () => {
-    navigate(`/chat/${sessionId}`, )
+    const names = selected.map((id) => items.find((item) => item.id === id)?.label).join('، ')
+    const attachments = [`📎 ${names}`, caption.trim()].filter(Boolean).join('\n')
+    navigate(`/chat/${sessionId}`, { state: { attachments } })
+  }
+
+  // Only the file name is used: the file itself never leaves the device
+  const addFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const added = [...(e.target.files ?? [])].map((file) => ({ id: uuid(), label: file.name, color: '#4F6EF7' }))
+    setItems((prev) => [...added, ...prev])
+    setSelected((prev) => [...prev, ...added.map((item) => item.id)])
+    e.target.value = ''
   }
 
   return (
@@ -49,10 +63,15 @@ export function ChatImageAttach() {
         </div>
 
         <div className="flex-1 overflow-y-auto">
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={addFiles} />
+          <input ref={galleryRef} type="file" accept="image/*" multiple hidden onChange={addFiles} />
+          <input ref={fileRef} type="file" accept="image/*,.pdf,.doc,.docx,.txt" multiple hidden onChange={addFiles} />
+
           {/* Source buttons */}
           <div className="px-4 pt-4 pb-3 flex gap-3">
             <button
               type="button"
+              onClick={() => cameraRef.current?.click()}
               className="flex-1 flex flex-col items-center gap-2 py-4 rounded-2xl border"
               style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
             >
@@ -61,6 +80,7 @@ export function ChatImageAttach() {
             </button>
             <button
               type="button"
+              onClick={() => galleryRef.current?.click()}
               className="flex-1 flex flex-col items-center gap-2 py-4 rounded-2xl border"
               style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
             >
@@ -69,6 +89,7 @@ export function ChatImageAttach() {
             </button>
             <button
               type="button"
+              onClick={() => fileRef.current?.click()}
               className="flex-1 flex flex-col items-center gap-2 py-4 rounded-2xl border"
               style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
             >
@@ -80,10 +101,10 @@ export function ChatImageAttach() {
           {/* Gallery grid */}
           <div className="px-4">
             <p className="text-xs font-semibold mb-3" style={{ color: 'var(--color-muted)' }}>
-              الصور الأخيرة
+              المرفقات (أمثلة تجريبية)
             </p>
             <div className="grid grid-cols-3 gap-2">
-              {SAMPLE_IMAGES.map((img) => {
+              {items.map((img) => {
                 const isSelected = selected.includes(img.id)
                 return (
                   <motion.button
@@ -101,7 +122,7 @@ export function ChatImageAttach() {
                       <FileText size={28} style={{ color: img.color }} />
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 px-1 pb-1">
-                      <p className="text-xs text-center" style={{ color: 'var(--color-text)', textShadow: '0 1px 3px rgba(0,0,0,0.4)' }}>
+                      <p className="text-xs text-center truncate" dir="auto" style={{ color: 'var(--color-text)', textShadow: '0 1px 3px rgba(0,0,0,0.4)' }}>
                         {img.label}
                       </p>
                     </div>
@@ -137,7 +158,7 @@ export function ChatImageAttach() {
               >
                 <div className="flex gap-2 mb-3 overflow-x-auto">
                   {selected.map((id) => {
-                    const img = SAMPLE_IMAGES.find((s) => s.id === id)!
+                    const img = items.find((s) => s.id === id)!
                     return (
                       <div
                         key={id}

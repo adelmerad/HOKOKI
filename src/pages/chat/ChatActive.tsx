@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
+import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Paperclip, Mic, Send, Bot, FileText } from 'lucide-react'
 import { MobileFrame } from '../../components/layout/MobileFrame'
@@ -31,11 +31,18 @@ function TypewriterText({ text }: { text: string }) {
   return <span>{displayed}</span>
 }
 
+/** The AI service only takes text, so attachments are never sent or read. */
+const ATTACHMENT_REPLY =
+  'ℹ️ نسخة تجريبية: لا يمكنني قراءة الصور والملفات بعد، ولم يُرسل أي ملف. الصق نص الوثيقة هنا، أو استعمل صفحة تحليل العقود.'
+
 export function ChatActive() {
   const { id : sessionId } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const attachments = (state as { attachments?: string } | null)?.attachments
   const initialQ = searchParams.get('q') ?? ''
+  const hasSentInitial = useRef(false)
 
   const existingConv = conversations.find((c) => c.id === sessionId)
   const [messages, setMessages] = useState<ChatMessage[]>(existingConv?.messages ?? [])
@@ -45,7 +52,15 @@ export function ChatActive() {
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (initialQ && messages.length === 0) {
+    // StrictMode runs effects twice in development: send only once
+    if (hasSentInitial.current || messages.length > 0) return
+    hasSentInitial.current = true
+    if (attachments) {
+      setMessages([
+        { id: 'u-attachment', role: 'user', question: attachments },
+        { id: 'b-attachment', role: 'bot', question: ATTACHMENT_REPLY },
+      ])
+    } else if (initialQ) {
       handleSend(initialQ)
     }
   }, [])
@@ -55,7 +70,7 @@ export function ChatActive() {
   }, [messages, isBotTyping])
 
   const handleSend = async (text: string) => {
-    if (!text.trim()) return
+    if (!text.trim() || isBotTyping) return
     const userMsg: ChatMessage = {
       role: 'user',
       id: `u-${Date.now()}`,
@@ -133,7 +148,7 @@ export function ChatActive() {
                       }
                     >
                       {msg.role === 'bot' && msg.id === newBotMsgId ? (
-                        <TypewriterText text={msg.question} />
+                        <span className="whitespace-pre-line"><TypewriterText text={msg.question} /></span>
                       ) : (
                         <span style={{ whiteSpace: 'pre-line' }}>{msg.question}</span>
                       )}
@@ -222,7 +237,7 @@ export function ChatActive() {
             className="px-4 py-3 border-t flex items-end gap-2"
             style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
           >
-            <button type="button" className="p-2" style={{ color: 'var(--color-muted)' }}>
+            <button type="button" onClick={() => navigate('/chat/image')} aria-label="إرفاق صورة أو ملف" className="p-2" style={{ color: 'var(--color-muted)' }}>
               <Paperclip size={20} />
             </button>
             <div
@@ -244,7 +259,7 @@ export function ChatActive() {
                 style={{ color: 'var(--color-text)', maxHeight: '80px' }}
               />
             </div>
-            <button type="button" className="p-2" style={{ color: 'var(--color-muted)' }}>
+            <button type="button" onClick={() => navigate('/chat/voice')} aria-label="الإدخال الصوتي" className="p-2" style={{ color: 'var(--color-muted)' }}>
               <Mic size={20} />
             </button>
             <button
